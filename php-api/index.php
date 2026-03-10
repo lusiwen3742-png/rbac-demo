@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-// ====== 配置与内存数据 ======
+// ====== 配置与“虚拟数据库” ======
 
 $JWT_SECRET = 'a_very_secret_key_change_me_php';
 
@@ -34,7 +34,73 @@ function hashPassword($plain)
     return password_hash($plain, PASSWORD_BCRYPT);
 }
 
-// 权限
+// 用一个数组模拟数据库和表结构：
+// - permissions 表：系统支持的权限
+// - roles 表：角色
+// - users 表：用户
+// - role_permissions 表：角色与权限的关系（示例）
+$DB = [
+    'permissions' => [
+        [
+            'code' => 'user.read',
+            'name' => '查看用户',
+        ],
+        [
+            'code' => 'user.create',
+            'name' => '创建用户',
+        ],
+        [
+            'code' => 'user.delete',
+            'name' => '删除用户',
+        ],
+        [
+            'code' => 'role.read',
+            'name' => '查看角色',
+        ],
+    ],
+    'roles' => [
+        [
+            'id' => 1,
+            'name' => 'admin',
+        ],
+        [
+            'id' => 2,
+            'name' => 'user',
+        ],
+    ],
+    // 角色与权限的关系表
+    'role_permissions' => [
+        // admin 拥有全部权限
+        ['role_id' => 1, 'permission_code' => 'user.read'],
+        ['role_id' => 1, 'permission_code' => 'user.create'],
+        ['role_id' => 1, 'permission_code' => 'user.delete'],
+        ['role_id' => 1, 'permission_code' => 'role.read'],
+        // 普通用户只有 user.read
+        ['role_id' => 2, 'permission_code' => 'user.read'],
+    ],
+    // 用户表
+    'users' => [
+        [
+            'id' => 1,
+            'username' => 'admin',
+            'passwordHash' => hashPassword('123456'),
+            'role_id' => 1,
+        ],
+        [
+            'id' => 2,
+            'username' => 'alice',
+            'passwordHash' => hashPassword('123456'),
+            'role_id' => 2,
+        ],
+    ],
+];
+
+// 为了兼容下面已有代码，这里再导出几个“视图”变量：
+// PERMISSIONS：权限常量
+// roles：包含 name 和 permissions 的角色视图
+// users：包含 roles（字符串数组）的用户视图
+
+// 权限常量
 $PERMISSIONS = [
     'USER_READ'   => 'user.read',
     'USER_CREATE' => 'user.create',
@@ -42,40 +108,37 @@ $PERMISSIONS = [
     'ROLE_READ'   => 'role.read',
 ];
 
-// 角色
-$roles = [
-    [
-        'name' => 'admin',
-        'permissions' => [
-            'user.read',
-            'user.create',
-            'user.delete',
-            'role.read',
-        ],
-    ],
-    [
-        'name' => 'user',
-        'permissions' => [
-            'user.read',
-        ],
-    ],
-];
+// 从“表”构建角色视图
+$roles = [];
+foreach ($DB['roles'] as $roleRow) {
+    $perms = [];
+    foreach ($DB['role_permissions'] as $rp) {
+        if ($rp['role_id'] === $roleRow['id']) {
+            $perms[] = $rp['permission_code'];
+        }
+    }
+    $roles[] = [
+        'name' => $roleRow['name'],
+        'permissions' => $perms,
+    ];
+}
 
-// 模拟用户表
-$users = [
-    [
-        'id' => 1,
-        'username' => 'admin',
-        'passwordHash' => hashPassword('123456'),
-        'roles' => ['admin'],
-    ],
-    [
-        'id' => 2,
-        'username' => 'alice',
-        'passwordHash' => hashPassword('123456'),
-        'roles' => ['user'],
-    ],
-];
+// 从“表”构建用户视图
+$users = [];
+foreach ($DB['users'] as $userRow) {
+    $roleNames = [];
+    foreach ($DB['roles'] as $roleRow) {
+        if ($roleRow['id'] === $userRow['role_id']) {
+            $roleNames[] = $roleRow['name'];
+        }
+    }
+    $users[] = [
+        'id' => $userRow['id'],
+        'username' => $userRow['username'],
+        'passwordHash' => $userRow['passwordHash'],
+        'roles' => $roleNames,
+    ];
+}
 
 // ====== 工具函数 ======
 
