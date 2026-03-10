@@ -1,0 +1,21 @@
+{
+  "name": "rbac-demo",
+  "version": "1.0.0",
+  "description": "Simple Node.js RBAC system with frontend login demo",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "rbac",
+    "nodejs",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

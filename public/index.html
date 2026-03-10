@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBAC 登录示例</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <div class="title">RBAC 权限系统</div>
+          <div class="subtitle">前端登录 + 调用受保护接口示例</div>
+        </div>
+        <div class="badge" id="statusBadge">未登录</div>
+      </header>
+
+      <main class="grid">
+        <section class="card">
+          <h2>登录</h2>
+          <form id="loginForm" class="form">
+            <label class="field">
+              <span>用户名</span>
+              <input id="username" autocomplete="username" placeholder="admin / alice" />
+            </label>
+            <label class="field">
+              <span>密码</span>
+              <input id="password" type="password" autocomplete="current-password" placeholder="123456" />
+            </label>
+            <div class="row">
+              <button class="btn primary" type="submit">登录</button>
+              <button class="btn" type="button" id="logoutBtn">退出</button>
+            </div>
+            <div class="hint">
+              账号：<code>admin</code> 或 <code>alice</code>，密码都是 <code>123456</code>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>当前用户</h2>
+          <div class="row">
+            <button class="btn" id="meBtn">GET /me</button>
+            <button class="btn" id="usersBtn">GET /users</button>
+            <button class="btn" id="rolesBtn">GET /roles</button>
+          </div>
+          <div class="hint">
+            <code>alice</code> 只有 <code>user.read</code>，访问 <code>/roles</code> 会 403。
+          </div>
+        </section>
+
+        <section class="card full">
+          <h2>响应</h2>
+          <pre class="output" id="output">{}</pre>
+        </section>
+      </main>
+
+      <footer class="footer">
+        Token 保存在 <code>localStorage</code>，刷新页面仍保持登录态。
+      </footer>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
