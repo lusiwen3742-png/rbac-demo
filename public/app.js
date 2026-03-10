@@ -1,4 +1,8 @@
 const TOKEN_KEY = 'rbac_demo_token';
+// 切换后端：这里改成 PHP 后端地址
+// Node 前端一般跑在 http://localhost:3000
+// PHP 后端（通过 php -S）跑在 http://localhost:8000
+const BACKEND_BASE = 'http://localhost:8000';
 
 const el = {
   loginForm: document.getElementById('loginForm'),
@@ -54,7 +58,8 @@ async function api(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const url = `${BACKEND_BASE}${path}`;
+  const res = await fetch(url, { ...options, headers });
   const contentType = res.headers.get('content-type') || '';
   const isJson = contentType.includes('application/json');
   const body = isJson ? await res.json().catch(() => null) : await res.text();
